@@ -1,0 +1,7 @@
+creation_rules:
+  - path_regex: k8s/.*secret\.yaml$
+    encrypted_regex: ^(data|stringData)$
+    # Uncomment and set ONE of the following:
+    # age: age1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    # kms: arn:aws:kms:us-east-1:000000000000:key/00000000-0000-0000-0000-000000000000
+    # pgp: FINGERPRINT

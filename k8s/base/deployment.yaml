@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postfix-relay
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postfix-relay
+  template:
+    metadata:
+      labels:
+        app: postfix-relay
+    spec:
+      containers:
+        - name: postfix-relay
+          image: postfix-relay:latest
+          ports:
+            - containerPort: 587
+              name: submission
+          envFrom:
+            - configMapRef:
+                name: postfix-relay-config
+          volumeMounts:
+            - name: credentials
+              mountPath: /etc/postfix/credentials
+              readOnly: true
+            - name: tls
+              mountPath: /etc/postfix/tls
+              readOnly: true
+          livenessProbe:
+            tcpSocket:
+              port: 587
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            tcpSocket:
+              port: 587
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: credentials
+          secret:
+            secretName: postfix-relay-credentials
+        - name: tls
+          secret:
+            secretName: postfix-relay-tls

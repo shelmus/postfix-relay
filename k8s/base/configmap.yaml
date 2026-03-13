@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postfix-relay-config
+data:
+  RELAY_HOST: "10.0.0.1"
+  RELAY_PORT: "25"
+  MAIL_DOMAIN: "relay.local"
