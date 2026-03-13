@@ -4,6 +4,7 @@ set -e
 RELAY_HOST="${RELAY_HOST:?RELAY_HOST must be set}"
 RELAY_PORT="${RELAY_PORT:-25}"
 MAIL_DOMAIN="${MAIL_DOMAIN:-relay.local}"
+MY_NETWORKS="${MY_NETWORKS:-0.0.0.0/0}"
 CREDENTIALS_FILE="/etc/postfix/credentials/users"
 TLS_CERT="/etc/postfix/tls/tls.crt"
 TLS_KEY="/etc/postfix/tls/tls.key"
@@ -13,6 +14,14 @@ if [ ! -f "$TLS_CERT" ] || [ ! -f "$TLS_KEY" ]; then
   echo "ERROR: TLS certificate not found at $TLS_CERT / $TLS_KEY"
   exit 1
 fi
+
+# --- SASL config (must be written before saslpasswd2 is called) ---
+mkdir -p /etc/sasl2
+cat > /etc/sasl2/smtpd.conf <<EOF
+pwcheck_method: auxprop
+auxprop_plugin: sasldb
+mech_list: SCRAM-SHA-256 SCRAM-SHA-1 PLAIN LOGIN
+EOF
 
 # --- Load SASL credentials ---
 if [ -f "$CREDENTIALS_FILE" ]; then
@@ -27,14 +36,6 @@ else
   echo "WARNING: No credentials file found at $CREDENTIALS_FILE"
 fi
 
-# --- SASL config ---
-mkdir -p /etc/sasl2
-cat > /etc/sasl2/smtpd.conf <<EOF
-pwcheck_method: auxprop
-auxprop_plugin: sasldb
-mech_list: SCRAM-SHA-256 SCRAM-SHA-1 PLAIN LOGIN
-EOF
-
 # --- Postfix main.cf ---
 cat > /etc/postfix/main.cf <<EOF
 myhostname = $MAIL_DOMAIN
@@ -46,7 +47,7 @@ relayhost = [$RELAY_HOST]:$RELAY_PORT
 inet_interfaces = all
 inet_protocols = ipv4
 
-mynetworks = 0.0.0.0/0
+mynetworks = $MY_NETWORKS
 
 smtpd_sasl_auth_enable = yes
 smtpd_sasl_local_domain = \$myhostname

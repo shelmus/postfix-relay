@@ -9,7 +9,7 @@ Dockerized Postfix SMTP relay with SASL authentication, deployed to Kubernetes v
 
 ## Key Conventions
 - SMTP credentials are stored in K8s secret `postfix-relay-credentials` with key `users` (format: `username:password` per line)
-- Config (relay host, port, domain) is set via ConfigMap → env vars
+- Config (relay host, port, domain, mynetworks) is set via ConfigMap → env vars
 - Postfix listens on port 587 (submission) with SASL auth required
 - SASL mechanisms: SCRAM-SHA-256 (preferred), SCRAM-SHA-1, PLAIN, LOGIN
 - No TLS to upstream relay; trust is via SASL, not network ACLs

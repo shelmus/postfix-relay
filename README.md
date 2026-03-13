@@ -92,6 +92,7 @@ Commit and push for FluxCD to apply.
 | `RELAY_HOST` | `k8s/base/configmap.yaml` | Upstream relay server address |
 | `RELAY_PORT` | `k8s/base/configmap.yaml` | Upstream relay port (default: `25`) |
 | `MAIL_DOMAIN` | `k8s/base/configmap.yaml` | Domain used for SASL and Postfix identity |
+| `MY_NETWORKS` | `k8s/base/configmap.yaml` | Trusted networks for Postfix, comma-separated CIDRs (default: `0.0.0.0/0`) |
 | SMTP credentials | `k8s/base/secret.yaml` | `username:password` pairs under `stringData.users` |
 | TLS certificate | `k8s/base/secret-tls.yaml` | TLS cert and key mounted to `/etc/postfix/tls/` |
 
@@ -102,6 +103,7 @@ data:
   RELAY_HOST: "10.0.0.1"
   RELAY_PORT: "25"
   MAIL_DOMAIN: "relay.local"
+  MY_NETWORKS: "10.0.0.0/24, 10.0.1.0/24"
 ```
 
 These are injected as environment variables into the container and used by `docker/entrypoint.sh` to configure Postfix at startup.
