@@ -45,12 +45,24 @@ get_current_users() {
     return
   fi
   # Extract indented lines under "users: |"
-  sed -n '/^  users: |/,/^[^ ]/{/^    /p}' "$SECRET_FILE" | sed 's/^    //'
+  sed -n '/^  users: |/,/^  [^ ]/{/^    /p}' "$SECRET_FILE" | sed 's/^    //'
+}
+
+get_tls_block() {
+  if [[ ! -f "$SECRET_FILE" ]]; then
+    echo ""
+    return
+  fi
+  # Extract tls.crt and tls.key blocks
+  sed -n '/^  tls\./,$ p' "$SECRET_FILE"
 }
 
 write_secret() {
   local users="$1"
   local users_block=""
+  local tls_block
+
+  tls_block="$(get_tls_block)"
 
   if [[ -n "$users" ]]; then
     users_block="$(echo "$users" | sed 's/^/    /')"
@@ -65,6 +77,7 @@ type: Opaque
 stringData:
   users: |
 ${users_block}
+${tls_block}
 EOF
 }
 

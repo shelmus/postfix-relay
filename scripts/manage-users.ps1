@@ -51,10 +51,29 @@ function Get-CurrentUsers {
     $users
 }
 
+function Get-TlsBlock {
+    if (-not (Test-Path $SecretFile)) {
+        return ''
+    }
+    $lines = Get-Content $SecretFile
+    $tlsStarted = $false
+    $tlsLines = @()
+    foreach ($line in $lines) {
+        if ($line -match '^\s{2}tls\.') {
+            $tlsStarted = $true
+        }
+        if ($tlsStarted) {
+            $tlsLines += $line
+        }
+    }
+    $tlsLines -join "`n"
+}
+
 function Write-Secret {
     param([string[]]$Users)
 
     $usersBlock = ($Users | Where-Object { $_ -ne '' } | ForEach-Object { "    $_" }) -join "`n"
+    $tlsBlock = Get-TlsBlock
 
     $content = @"
 apiVersion: v1
@@ -65,6 +84,7 @@ type: Opaque
 stringData:
   users: |
 $usersBlock
+$tlsBlock
 "@
     Set-Content -Path $SecretFile -Value $content -NoNewline
     # Ensure trailing newline

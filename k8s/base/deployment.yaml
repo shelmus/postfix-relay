@@ -42,6 +42,14 @@ spec:
         - name: credentials
           secret:
             secretName: postfix-relay-credentials
+            items:
+              - key: users
+                path: users
         - name: tls
           secret:
-            secretName: postfix-relay-tls
+            secretName: postfix-relay-credentials
+            items:
+              - key: tls.crt
+                path: tls.crt
+              - key: tls.key
+                path: tls.key

@@ -25,13 +25,22 @@ EOF
 
 # --- Load SASL credentials ---
 if [ -f "$CREDENTIALS_FILE" ]; then
-  while IFS=: read -r username password; do
+  while IFS=: read -r username password rest; do
     [ -z "$username" ] && continue
-    echo "$password" | saslpasswd2 -p -c -u "$MAIL_DOMAIN" "$username"
+    [ -z "$password" ] && continue
+    echo "Loading SASL user: $username"
+    if ! echo "$password" | saslpasswd2 -p -c -u "$MAIL_DOMAIN" "$username"; then
+      echo "ERROR: saslpasswd2 failed for user '$username'"
+      exit 1
+    fi
   done < "$CREDENTIALS_FILE"
   # Make sasldb readable by Postfix
-  chown postfix:postfix /etc/sasldb2
-  chmod 640 /etc/sasldb2
+  if [ -f /etc/sasldb2 ]; then
+    chown postfix:postfix /etc/sasldb2
+    chmod 640 /etc/sasldb2
+  else
+    echo "WARNING: sasldb2 was not created — check credentials file format (expected username:password per line)"
+  fi
 else
   echo "WARNING: No credentials file found at $CREDENTIALS_FILE"
 fi

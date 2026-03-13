@@ -94,7 +94,7 @@ Commit and push for FluxCD to apply.
 | `MAIL_DOMAIN` | `k8s/base/configmap.yaml` | Domain used for SASL and Postfix identity |
 | `MY_NETWORKS` | `k8s/base/configmap.yaml` | Trusted networks for Postfix, comma-separated CIDRs (default: `0.0.0.0/0`) |
 | SMTP credentials | `k8s/base/secret.yaml` | `username:password` pairs under `stringData.users` |
-| TLS certificate | `k8s/base/secret-tls.yaml` | TLS cert and key mounted to `/etc/postfix/tls/` |
+| TLS certificate | `k8s/base/secret.yaml` | TLS cert and key under `stringData.tls.crt` / `stringData.tls.key` |
 
 ### ConfigMap (`k8s/base/configmap.yaml`)
 
